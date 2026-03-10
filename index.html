@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BucketLists – Travel & Trekking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --moss:   #2d4a1e;
+      --pine:   #1a3310;
+      --earth:  #7a5c3a;
+      --sand:   #d4b896;
+      --sky:    #a8c5da;
+      --snow:   #f5f0eb;
+      --ember:  #e8602c;
+      --gold:   #c9922a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--pine);
+      color: var(--snow);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--ember);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .1s, width .2s, height .2s, background .2s;
+      mix-blend-mode: normal;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(232,96,44,.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .18s ease, width .2s, height .2s;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      height: 100vh; min-height: 620px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 80%, rgba(45,74,30,.9) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(169,197,218,.15) 0%, transparent 60%),
+        linear-gradient(160deg, #0d1f08 0%, #1a3310 40%, #2a4120 70%, #1c2e12 100%);
+      z-index: 0;
+    }
+
+    /* SVG mountain silhouette */
+    .mountains {
+      position: absolute; bottom: 0; left: 0; width: 100%;
+      z-index: 1; pointer-events: none;
+    }
+
+    /* Floating particles */
+    .particles { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: rgba(255,255,255,.6);
+      border-radius: 50%;
+      animation: drift linear infinite;
+    }
+    @keyframes drift {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .5; }
+      100% { transform: translateY(-100vh) translateX(60px); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 3; padding: 0 1.5rem; }
+
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(.7rem, 1.5vw, .85rem);
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp .8s .3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900;
+      line-height: .9;
+      letter-spacing: -.02em;
+      color: var(--snow);
+      text-shadow: 0 4px 40px rgba(0,0,0,.5);
+      opacity: 0;
+      animation: fadeUp .9s .5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--ember);
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: clamp(.95rem, 2vw, 1.2rem);
+      color: var(--sand);
+      max-width: 520px;
+      margin-left: auto; margin-right: auto;
+      line-height: 1.65;
+      opacity: 0;
+      animation: fadeUp .9s .75s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .9s 1s forwards;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .85rem 2rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s, background .2s;
+      cursor: none;
+    }
+    .btn-primary {
+      background: var(--ember);
+      color: #fff;
+      box-shadow: 0 6px 30px rgba(232,96,44,.4);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(232,96,44,.55); }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid rgba(245,240,235,.4);
+      color: var(--snow);
+    }
+    .btn-secondary:hover { border-color: var(--snow); transform: translateY(-3px); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(245,240,235,.45);
+      opacity: 0; animation: fadeUp .9s 1.4s forwards;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(245,240,235,.45), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { transform: scaleY(1); opacity: .4; }
+      50%      { transform: scaleY(.6); opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.4rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background .4s, backdrop-filter .4s, padding .4s;
+    }
+    nav.scrolled {
+      background: rgba(16, 28, 10, .88);
+      backdrop-filter: blur(14px);
+      padding: .9rem 3rem;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem; font-weight: 700;
+      color: var(--snow);
+      text-decoration: none;
+      letter-spacing: -.01em;
+    }
+    .nav-logo span { color: var(--ember); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .82rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(245,240,235,.7);
+      text-decoration: none;
+      transition: color .2s;
+      cursor: none;
+    }
+    .nav-links a:hover { color: var(--snow); }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 6rem 2rem; }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .72rem; letter-spacing: .4em; text-transform: uppercase;
+      color: var(--ember); margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 700; line-height: 1.1;
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--pine);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; max-width: 1100px; margin: 0 auto;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-frame {
+      width: 100%; aspect-ratio: 4/5;
+      background: linear-gradient(135deg, var(--moss) 0%, #3e6b28 50%, var(--earth) 100%);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .about-frame::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 30% 70%, rgba(232,96,44,.25) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .about-frame-icon {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; opacity: .3;
+    }
+    .about-badge {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      width: 110px; height: 110px;
+      background: var(--ember);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      line-height: 1;
+      box-shadow: 0 8px 32px rgba(232,96,44,.45);
+    }
+    .about-badge strong { font-size: 1.8rem; font-weight: 900; }
+    .about-badge span { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+
+    .about-text p {
+      margin-top: 1.5rem;
+      color: rgba(245,240,235,.7);
+      line-height: 1.8; font-size: 1.05rem;
+    }
+    .about-stats {
+      margin-top: 2.5rem;
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    }
+    .stat {
+      border-top: 1px solid rgba(245,240,235,.15);
+      padding-top: 1rem;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 900;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .72rem; letter-spacing: .15em;
+      text-transform: uppercase; color: rgba(245,240,235,.5);
+      margin-top: .2rem;
+    }
+
+    /* ── FEATURED VIDEOS ── */
+    #videos {
+      background: linear-gradient(180deg, var(--pine) 0%, #0f1e09 100%);
+      text-align: center;
+    }
+    #videos .section-header { margin-bottom: 3.5rem; }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
+      gap: 1.5rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .video-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+      cursor: none;
+      text-decoration: none; color: inherit;
+      display: block;
+    }
+    .video-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .video-thumb {
+      width: 100%; aspect-ratio: 16/9;
+      background: linear-gradient(135deg, #1e3a14 0%, #2d5220 50%, #1a3310 100%);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .video-thumb-emoji { font-size: 3rem; opacity: .35; }
+    .play-btn {
+      position: absolute;
+      width: 52px; height: 52px;
+      background: rgba(232,96,44,.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s, background .2s;
+    }
+    .video-card:hover .play-btn { transform: scale(1.12); background: var(--ember); }
+    .play-btn svg { width: 18px; height: 18px; fill: #fff; margin-left: 3px; }
+    .video-info { padding: 1.2rem 1.4rem 1.5rem; text-align: left; }
+    .video-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--ember); margin-bottom: .4rem;
+    }
+    .video-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; font-weight: 600; line-height: 1.35;
+      color: var(--snow);
+    }
+    .video-meta {
+      margin-top: .6rem;
+      font-size: .8rem; color: rgba(245,240,235,.4);
+    }
+
+    /* ── DESTINATIONS ── */
+    #destinations {
+      background: #0d1a08;
+      text-align: center;
+    }
+    #destinations .section-header { margin-bottom: 3.5rem; }
+    .dest-strip {
+      display: flex; gap: 1rem; overflow-x: auto;
+      max-width: 1100px; margin: 0 auto;
+      padding-bottom: 1rem;
+      scrollbar-width: none;
+    }
+    .dest-strip::-webkit-scrollbar { display: none; }
+    .dest-card {
+      min-width: 220px;
+      aspect-ratio: 3/4;
+      background: linear-gradient(160deg, var(--moss), var(--pine));
+      border-radius: 4px;
+      flex-shrink: 0;
+      position: relative; overflow: hidden;
+      cursor: none;
+      transition: transform .3s;
+    }
+    .dest-card:hover { transform: scale(1.03); }
+    .dest-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,20,6,.9) 0%, transparent 55%);
+      z-index: 1;
+    }
+    .dest-emoji {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-60%);
+      font-size: 3.5rem; opacity: .3; z-index: 0;
+    }
+    .dest-name {
+      position: absolute; bottom: 1.2rem; left: 1.2rem; right: 1.2rem;
+      z-index: 2;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700;
+      text-align: left;
+    }
+    .dest-country {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--sand); margin-top: .2rem;
+    }
+
+    /* ── SUBSCRIBE ── */
+    #subscribe {
+      background: linear-gradient(135deg, var(--moss) 0%, #1e3a14 50%, var(--earth) 100%);
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    #subscribe::before {
+      content: '';
+      position: absolute; inset: -50%;
+      background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(232,96,44,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #subscribe .section-title { margin-top: .8rem; }
+    #subscribe p {
+      margin-top: 1.2rem; max-width: 520px; margin-left: auto; margin-right: auto;
+      color: rgba(245,240,235,.75); line-height: 1.7; font-size: 1.05rem;
+    }
+    .sub-cta { margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .yt-btn {
+      display: inline-flex; align-items: center; gap: .75rem;
+      padding: 1rem 2.2rem;
+      background: #FF0000;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      border-radius: 3px;
+      text-decoration: none;
+      box-shadow: 0 8px 36px rgba(255,0,0,.35);
+      transition: transform .2s, box-shadow .2s;
+      cursor: none;
+    }
+    .yt-btn:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(255,0,0,.5); }
+    .yt-btn svg { width: 26px; height: 26px; fill: #fff; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080f05;
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--snow);
+    }
+    .footer-logo span { color: var(--ember); }
+    footer p {
+      margin-top: 1rem;
+      font-size: .82rem;
+      color: rgba(245,240,235,.3);
+      letter-spacing: .05em;
+    }
+    footer a { color: var(--ember); text-decoration: none; }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.4rem; }
+      nav.scrolled { padding: .8rem 1.4rem; }
+      .nav-links { display: none; }
+      #about { grid-template-columns: 1fr; gap: 3rem; }
+      .about-badge { bottom: -1rem; right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a class="nav-logo" href="#hero">Bucket<span>Lists</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#destinations">Destinations</a></li>
+      <li><a href="#subscribe">Subscribe</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Mountain SVG -->
+    <svg class="mountains" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,320 L0,200 L120,100 L240,160 L360,60 L480,140 L600,20 L720,120 L840,40 L960,130 L1080,70 L1200,150 L1320,90 L1440,160 L1440,320 Z" fill="rgba(10,22,7,0.6)"/>
+      <path d="M0,320 L0,240 L180,160 L360,200 L540,120 L720,190 L900,100 L1080,180 L1260,130 L1440,200 L1440,320 Z" fill="rgba(13,26,8,0.8)"/>
+      <path d="M0,320 L0,280 L240,220 L480,250 L720,210 L960,245 L1200,220 L1440,250 L1440,320 Z" fill="#0d1a08"/>
+    </svg>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">✦ Adventure Awaits ✦ Travel & Trekking</p>
+      <h1 class="hero-title">Bucket<em>Lists</em></h1>
+      <p class="hero-sub">
+        From misty mountain summits to hidden trails — join the journey to every destination on your list.
+      </p>
+      <div class="hero-cta">
+        <a href="https://www.youtube.com/@BucketLists" target="_blank" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="18" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+          Watch Now
+        </a>
+        <a href="#destinations" class="btn btn-secondary">Explore Destinations</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section>
+    <div id="about" class="reveal">
+      <div class="about-visual">
+        <div class="about-frame">
+          <div class="about-frame-icon">🏔️</div>
+        </div>
+        <div class="about-badge">
+          <strong>∞</strong>
+          <span>Trails</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <p class="section-label">About the Channel</p>
+        <h2 class="section-title">Every Summit<br/>Tells a <em>Story</em></h2>
+        <p>BucketLists is a travel & trekking YouTube channel dedicated to capturing the raw beauty of our world — from Himalayan high passes to coastal treks, from hidden villages to iconic peaks.</p>
+        <p>Join along for honest guides, breathtaking cinematography, and the grit & joy of real adventure travel.</p>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-num">🌍</div>
+            <div class="stat-label">Global Destinations</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">🥾</div>
+            <div class="stat-label">Trekking Routes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">🎥</div>
+            <div class="stat-label">Travel Vlogs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section id="videos">
+    <div class="section-header reveal">
+      <p class="section-label">Latest Adventures</p>
+      <h2 class="section-title">Watch the <em>Journey</em></h2>
+    </div>
+    <div class="video-grid">
+      <a href="https://www.youtube.com/@BucketLists" target="_blank" class="video-card reveal">
+        <div class="video-thumb">
+          <div class="video-thumb-emoji">🏔️</div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-info">
+          <div class="video-tag">Trekking</div>
+          <div class="video-title">High Altitude Trek — Into the Himalayas</div>
+          <div class="video-meta">BucketLists · Subscribe for latest</div>
+        </div>
+      </a>
+      <a href="https://www.youtube.com/@BucketLists" target="_blank" class="video-card reveal">
+        <div class="video-thumb">
+          <div class="video-thumb-emoji">🌄</div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-info">
+          <div class="video-tag">Travel Vlog</div>
+          <div class="video-title">Hidden Trails & Sunrise Views</div>
+          <div class="video-meta">BucketLists · Subscribe for latest</div>
+        </div>
+      </a>
+      <a href="https://www.youtube.com/@BucketLists" target="_blank" class="video-card reveal">
+        <div class="video-thumb">
+          <div class="video-thumb-emoji">🌿</div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-info">
+          <div class="video-tag">Adventure</div>
+          <div class="video-title">Off the Beaten Path — Forest & Wilderness</div>
+          <div class="video-meta">BucketLists · Subscribe for latest</div>
+        </div>
+      </a>
+    </div>
+    <div style="margin-top:3rem;" class="reveal">
+      <a href="https://www.youtube.com/@BucketLists" target="_blank" class="btn btn-secondary">View All Videos →</a>
+    </div>
+  </section>
+
+  <!-- DESTINATIONS -->
+  <section id="destinations">
+    <div class="section-header reveal">
+      <p class="section-label">Where We've Been</p>
+      <h2 class="section-title">The <em>Destinations</em></h2>
+    </div>
+    <div class="dest-strip reveal">
+      <div class="dest-card">
+        <div class="dest-emoji">🏔️</div>
+        <div style="position:absolute;bottom:1.2rem;left:1.2rem;z-index:2;text-align:left;">
+          <div class="dest-name">Himalayas</div>
+          <div class="dest-country">Nepal · India</div>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-emoji">🌋</div>
+        <div style="position:absolute;bottom:1.2rem;left:1.2rem;z-index:2;text-align:left;">
+          <div class="dest-name">Western Ghats</div>
+          <div class="dest-country">India</div>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-emoji">🏝️</div>
+        <div style="position:absolute;bottom:1.2rem;left:1.2rem;z-index:2;text-align:left;">
+          <div class="dest-name">Coastal Trails</div>
+          <div class="dest-country">South Asia</div>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-emoji">🌲</div>
+        <div style="position:absolute;bottom:1.2rem;left:1.2rem;z-index:2;text-align:left;">
+          <div class="dest-name">Forest Treks</div>
+          <div class="dest-country">Northeast India</div>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-emoji">🗻</div>
+        <div style="position:absolute;bottom:1.2rem;left:1.2rem;z-index:2;text-align:left;">
+          <div class="dest-name">Mountain Passes</div>
+          <div class="dest-country">High Altitude</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBSCRIBE -->
+  <section id="subscribe">
+    <p class="section-label reveal">Join the Adventure</p>
+    <h2 class="section-title reveal">Never Miss a<br/><em>Single Summit</em></h2>
+    <p class="reveal">
+      Subscribe to BucketLists for weekly travel vlogs, trekking guides, and breathtaking views from across the globe. Your next adventure starts here.
+    </p>
+    <div class="sub-cta reveal">
+      <a href="https://www.youtube.com/@BucketLists" target="_blank" class="yt-btn">
+        <svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+        Subscribe on YouTube
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Bucket<span>Lists</span></div>
+    <p>Travel & Trekking · <a href="https://www.youtube.com/@BucketLists" target="_blank">youtube.com/@BucketLists</a></p>
+    <p style="margin-top:.5rem;">© 2026 BucketLists. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0, my=0, rx=0, ry=0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+    (function animRing(){ rx += (mx-rx)*.12; ry += (my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+    document.querySelectorAll('a,button').forEach(el=>{ el.addEventListener('mouseenter',()=>{ cursor.style.width='20px'; cursor.style.height='20px'; }); el.addEventListener('mouseleave',()=>{ cursor.style.width='12px'; cursor.style.height='12px'; }); });
+
+    // Particles
+    const pContainer = document.getElementById('particles');
+    for(let i=0;i<35;i++){
+      const p=document.createElement('div'); p.className='particle';
+      p.style.left = Math.random()*100+'%';
+      p.style.top  = Math.random()*100+'%';
+      p.style.animationDuration = (8+Math.random()*14)+'s';
+      p.style.animationDelay   = (Math.random()*12)+'s';
+      p.style.width = p.style.height = (1+Math.random()*2)+'px';
+      pContainer.appendChild(p);
+    }
+
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', ()=>{ nav.classList.toggle('scrolled', window.scrollY>60); });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(r=>obs.observe(r));
+  </script>
+</body>
+</html>
